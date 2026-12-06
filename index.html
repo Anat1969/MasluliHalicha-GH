@@ -4,42 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>שבילי שבת</title>
+<meta name="description" content="מסלולי הליכה בישראל לפי הרגע הנכון שלהם: מתי יפה, כמה קשה, מה רואים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Chivo:wght@400;700&family=Frank+Ruhl+Libre:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* VOICE: חם ושקט, כמו מדריך שטח טוב: מזמין, לא מתלהב.
    IDEA: לוח העונות של השביל. כל מסלול נושא פס של 12 חודשים, והחודש של השבת הקרובה מודגש.
-   PICTURE: המלצה אחת גדולה לשבת הקרובה, עם פס העונה שלה; במפה: תרשים צפון–דרום עם נקודות שנצבעות לפי החודש.
-   COLOUR and TYPE: לבן, דיו שחור, ירוק אחד בסולם רציף לעונה (דבר שצומח), מרקר צהוב לתובנה. IBM Plex Sans Hebrew לכותרות, Assistant לגוף, Chivo למספרים, Frank Ruhl להייקו.
-   LAYOUT: סרגל עליון קבוע; מוקד בשליש, טור צד ביחס 1.618:1; מתחת ל-600px הכול בטור אחד. */
+   PICTURE: צילום גדול של המקום, ומתחתיו תמונת לוויין עם השבילים המסומנים.
+   COLOUR and TYPE: לבן, דיו שחור, ירוק אחד בסולם רציף לעונה, מרקר צהוב לתובנה. IBM Plex Sans Hebrew, Assistant, Chivo, Frank Ruhl.
+   LAYOUT: סרגל עליון קבוע; מוקד בשליש, טורים ביחס 1.618:1; מתחת ל-600px טור אחד. */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#111312);--ink:light-dark(#141614,#ecefea);--mute:light-dark(#6b706a,#9aa196);
 --line:light-dark(#e8eae6,#262a26);--soft:light-dark(#f5f6f3,#1a1d1a);
 --s0:light-dark(#eef0ec,#22261f);--s1:light-dark(#d3e6c9,#2e4a28);--s2:light-dark(#86ba73,#4f8a3f);--s3:light-dark(#2f6b2a,#8fd27a);
---mark:light-dark(#fff1a6,#5a4d10);--warn:#b3361f}
+--mark:light-dark(#fff1a6,#5a4d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 Assistant,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"IBM Plex Sans Hebrew",Assistant,sans-serif;line-height:1.1;margin:0;text-wrap:balance;font-weight:700}
 h1{font-size:clamp(30px,4.2vw,50px)}h2{font-size:clamp(22px,2.6vw,31px)}h3{font-size:19px}
 b,strong{font-weight:600}.num{font-family:Chivo,sans-serif;font-weight:700}
-.mark{background:var(--mark);padding:0 .2em}.mute{color:var(--mute)}.small{font-size:14px}
+.mark{background:var(--mark);padding:0 .2em;color:#141614}.mute{color:var(--mute)}.small{font-size:14px}
+a{color:inherit}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--soft);border-radius:2px;min-height:44px;padding:0 16px;transition:background .15s,box-shadow .15s,transform .1s}
 button:hover{background:var(--line);box-shadow:0 2px 6px #0001}button:active{transform:translateY(1px)}
-button:focus-visible,select:focus-visible{outline:2px solid var(--s3);outline-offset:2px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--s3);outline-offset:2px}
 button.on{background:var(--ink);color:var(--bg)}
 select{font:inherit;font-size:16px;min-height:44px;border:0;background:var(--soft);color:var(--ink);padding:0 10px;border-radius:2px}
-/* סרגל */
-.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(4vw,12px);background:var(--bg);box-shadow:0 1px 0 var(--line)}
-.logo{width:44px;padding:0;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
-.logo:hover{background:var(--s3)}
-.name{font:700 19px "IBM Plex Sans Hebrew";background:none;padding:0 6px}
-.name:hover{background:none;box-shadow:none;text-decoration:underline}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
-nav button{font-size:15px;padding:0 12px}
+.bar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(4vw,12px);background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.logo{width:44px;padding:0;display:grid;place-items:center;background:var(--ink);color:var(--bg)}.logo:hover{background:var(--s3)}
+.name{font:700 19px "IBM Plex Sans Hebrew";background:none;padding:0 6px}.name:hover{background:none;box-shadow:none;text-decoration:underline}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}nav button{font-size:15px;padding:0 12px}
 .page{display:none;padding:clamp(20px,3vw,44px) max(4vw,14px);max-width:1280px;margin:0 auto}.page.show{display:block}
-.vtag{display:inline-block;font:400 13px Chivo,sans-serif;background:var(--soft);padding:3px 8px;margin-bottom:10px}
-.bet{border-inline-start:3px solid var(--mark);padding-inline-start:10px;margin:8px 0 18px;font-size:15px}
+.page.full{max-width:none;padding:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.legend i{display:inline-block;width:14px;height:10px;margin-inline-end:4px;vertical-align:middle}
+.c0{background:var(--s0)}.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:6px 0 2px}
+.months i{height:20px;display:block}.months i.now{outline:2px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute);text-align:center}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:14px;background:var(--bg);padding:3px 8px}.tag svg{width:16px;height:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--bg);padding:10px}.stats .num{font-size:22px;display:block}.stats span{font-size:13px;color:var(--mute)}
+.lv{font:400 12px Chivo,sans-serif;padding:1px 6px;background:var(--soft);color:var(--mute);margin-inline-start:6px;white-space:nowrap}
+.photo{background:var(--s1) center/cover no-repeat;position:relative}
+.credit{font-size:12px;color:var(--mute);margin-top:4px}.credit a{color:var(--mute)}
 /* כריכה */
 .cover{min-height:calc(100vh - 62px);display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:4vw;align-items:center}
 .haiku{font:300 clamp(26px,3.4vw,42px)/1.45 "Frank Ruhl Libre",serif;margin:18px 0 28px}
@@ -49,56 +60,55 @@ nav button{font-size:15px;padding:0 12px}
 @media(prefers-reduced-motion:reduce){.trailpath{animation:none;stroke-dashoffset:0}}
 .cta{display:flex;gap:8px;flex-wrap:wrap}.cta button.on{padding:0 24px}
 /* השבת הזו */
-.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.moods{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 20px}
+.moods .q{font:600 17px "IBM Plex Sans Hebrew";margin-inline-end:6px}
+.moods button{display:inline-flex;align-items:center;gap:6px;min-width:108px;justify-content:center}
+.moods .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.moods .cnt{font:400 12px Chivo,sans-serif;opacity:.7}
 .grid{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:28px}
-.hero{background:var(--soft);padding:clamp(18px,2.4vw,32px)}
+.hero{background:var(--soft);display:grid;grid-template-rows:auto 1fr}
+.hero .photo{aspect-ratio:16/8}
+.hero .body{padding:clamp(16px,2.2vw,28px)}
 .hero h2{font-size:clamp(28px,3.4vw,42px);margin:4px 0 8px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
-.stats div{background:var(--bg);padding:10px}.stats .num{font-size:24px;display:block}
-.stats span{font-size:13px;color:var(--mute)}
-.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:6px 0 2px}
-.months i{height:22px;display:block;position:relative}
-.months i.now{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
-.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute);text-align:center}
-.c0{background:var(--s0)}.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}
 .side{display:flex;flex-direction:column;gap:10px}
-.card{display:block;width:100%;text-align:start;background:var(--soft);padding:14px;min-height:0}
-.card h3{margin-bottom:4px}.card .months i{height:10px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:14px;background:var(--bg);padding:3px 8px}
-.tag svg{width:16px;height:16px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
-.legend i{display:inline-block;width:14px;height:10px;margin-inline-end:4px;vertical-align:middle}
-.lv{font:400 12px Chivo,sans-serif;padding:1px 6px;background:var(--bg);color:var(--mute);margin-inline-start:6px}
-.save.on{background:var(--s3);color:#fff}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;width:100%;text-align:start;background:var(--soft);padding:10px;min-height:0}
+.card .photo{aspect-ratio:1}.card h3{margin-bottom:2px}.card .months i{height:8px}
 /* מפה */
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.618fr);gap:28px;align-items:start}
-.fig{position:relative;height:min(74vh,720px);background:var(--soft)}
-.fig svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
-.dot{cursor:pointer;transition:r .2s}.dot:hover{stroke-width:3}
-.slider{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:10px 0}
-.slider button{padding:0 4px;font-size:14px}
-/* מצב רוח */
-.ask{text-align:center;max-width:860px;margin:0 auto}
-.ask h1{margin:2vh 0 22px}
-.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.choices button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:17px}
-.choices svg{width:28px;height:28px}
-.answer{text-align:start;margin-top:22px}
-/* אפיון */
+.lmap{height:min(76vh,740px);background:var(--soft);direction:ltr}
+.slider{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:10px 0}.slider button{padding:0 4px;font-size:14px}
+.layers{display:flex;gap:4px;margin:8px 0}
+.leaflet-container{font-family:Assistant,sans-serif}.gray{filter:grayscale(1) brightness(1.04) contrast(.92)}
+/* דף מסלול */
+.thero{height:min(64vh,600px);display:flex;align-items:flex-end;color:#fff}
+.thero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000c 0%,#0004 45%,#0000 70%)}
+.thero .in{position:relative;z-index:1;width:100%;max-width:1280px;margin:0 auto;padding:28px max(4vw,14px)}
+.thero h1{font-size:clamp(36px,5.6vw,68px);margin:6px 0 10px}
+.thero .mark{font-size:18px}
+.thero .back{position:absolute;top:16px;inset-inline-start:max(4vw,14px);z-index:2;background:#fffe;color:#141614}
+.thero .cr{position:absolute;bottom:6px;inset-inline-end:10px;z-index:2;font-size:11px;color:#fffb}.thero .cr a{color:#fffb}
+.twrap{max-width:1280px;margin:0 auto;padding:clamp(20px,3vw,44px) max(4vw,14px)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.story p{font-size:19px;line-height:1.7;margin:0 0 14px;max-width:62ch}
+.story p:first-of-type::first-letter{font:500 3.1em/0.9 "Frank Ruhl Libre",serif;float:right;margin:6px 0 0 10px}
+blockquote{margin:22px 0;padding:14px 18px;background:var(--soft);font-size:16px}
+blockquote footer{font-size:13px;color:var(--mute);margin-top:8px}
+.tmap{height:380px;direction:ltr;background:var(--soft)}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(80%,540px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft)}
+.gal figcaption{font-size:12px;color:var(--mute);margin-top:4px}.gal figcaption a{color:var(--mute)}
+.galbar{display:flex;justify-content:space-between;align-items:end;margin:34px 0 10px;gap:10px}
+.pn{display:flex;justify-content:space-between;gap:8px;margin-top:30px;flex-wrap:wrap}
 .spec{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:36px}
 .spec section{margin-bottom:26px}.spec h2{margin-bottom:10px}
-.spec ol{padding-inline-start:22px;margin:6px 0}.spec li{margin-bottom:6px}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-th{font-weight:600}
-/* מגירת פרטים */
-.drawer{position:fixed;inset:0;background:#0006;display:none;z-index:9}
-.drawer.show{display:grid;place-items:center}
-.sheet{background:var(--bg);width:min(760px,94vw);max-height:90vh;overflow:auto;padding:24px}
-.sheet .x{float:left}
-@media(max-width:900px){.grid,.mapwrap,.spec,.cover{grid-template-columns:minmax(0,1fr)}.cover{min-height:0}.fig{height:62vh}}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices button:last-child{grid-column:1/-1}nav{margin-inline-start:0;width:100%}nav button{flex:1 1 auto;font-size:14px;padding:0 8px}}
+ol{padding-inline-start:22px;margin:6px 0}li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{font-weight:600}
+@media(max-width:900px){.grid,.mapwrap,.spec,.cover,.tgrid{grid-template-columns:minmax(0,1fr)}.cover{min-height:0}.lmap{height:60vh}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-inline-start:0;width:100%}nav button{flex:1 1 auto;font-size:14px;padding:0 8px}
+ .moods button{min-width:0;flex:1 1 30%}.moods .q{width:100%}.moods .sep{display:none}.thero{height:56vh}.story p{font-size:18px}}
 </style>
 </head>
 <body>
@@ -107,9 +117,8 @@ th{font-weight:600}
   <button class="name" data-go="week">שבילי שבת</button>
   <nav id="nav">
     <button data-go="open">פתיחה</button>
-    <button data-go="week">א. השבת הזו</button>
-    <button data-go="map">ב. מפת העונות</button>
-    <button data-go="mood">ג. מה בא לך</button>
+    <button data-go="week">השבת הזו</button>
+    <button data-go="map">מפת העונות</button>
     <button data-go="spec">אפיון</button>
   </nav>
 </header>
@@ -130,247 +139,101 @@ th{font-weight:600}
       <path d="M0 380 C90 320 170 360 250 300 S360 280 400 250 V420 H0Z" fill="var(--s2)"/>
       <path d="M0 420 C80 390 200 410 400 350 V420Z" fill="var(--s3)"/>
       <circle cx="300" cy="80" r="34" fill="var(--mark)"/>
-      <path class="trailpath" d="M40 410 C90 380 70 350 130 340 S200 320 190 290 S250 250 280 240 S330 210 350 180" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="6 6" stroke-linecap="round"/>
+      <path class="trailpath" d="M40 410 C90 380 70 350 130 340 S200 320 190 290 S250 250 280 240 S330 210 350 180" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="350" cy="180" r="6" fill="var(--ink)"/>
     </svg>
   </div>
 </section>
 
 <section class="page" id="open">
-  <h1>שלושה עיניים לאותו מסלול</h1>
-  <p class="mute" style="max-width:70ch">מסלול הוא לא רק אורך וקושי. הוא <b>רגע בשנה</b>: נחל שזורם רק בחורף, אירוס שפורח שבועיים, מדבר שאפשר ללכת בו רק כשקריר.
-  לכן האפליקציה בנויה סביב <span class="mark">מתי נכון ללכת</span>, ומציעה שלוש דרכים להגיע להחלטה.</p>
+  <h1>מסלול הוא רגע בשנה</h1>
+  <p class="mute" style="max-width:70ch">נחל שזורם רק בחורף, אירוס שפורח שבועיים, מדבר שאפשר ללכת בו רק כשקריר.
+  לכן האפליקציה בנויה סביב <span class="mark">מתי נכון ללכת</span>, ולכל מסלול יש דף עם צילומים, תמונת לוויין וסיפור.</p>
   <table style="margin-top:18px;max-width:900px">
     <tr><th>דף</th><th>הכוח שהוא פונה אליו</th><th>מה עושים בו</th></tr>
     <tr><td><b>כריכה</b></td><td>רגש</td><td>הייקו, חזון ומטרה. הלוגו תמיד מחזיר לכאן.</td></tr>
-    <tr><td><b>א. השבת הזו</b></td><td>החלטה</td><td>המלצה אחת לשבת הקרובה, לפי החודש ומאיפה יוצאים.</td></tr>
-    <tr><td><b>ב. מפת העונות</b></td><td>סקרנות</td><td>כל המסלולים על תרשים צפון–דרום, ומחוון חודשים שמראה איך הארץ משתנה.</td></tr>
-    <tr><td><b>ג. מה בא לך</b></td><td>רוח</td><td>שאלה אחת גדולה: מים, נוף, פריחה, היסטוריה או מדבר.</td></tr>
-    <tr><td><b>אפיון</b></td><td>שכל</td><td>הניסוח מחדש, המערכת, שלוש הגרסאות וההמלצה.</td></tr>
+    <tr><td><b>השבת הזו</b></td><td>החלטה</td><td>"מה בא לך?", ואז המלצה אחת לשבת הקרובה לפי החודש ומאיפה יוצאים.</td></tr>
+    <tr><td><b>מפת העונות</b></td><td>סקרנות</td><td>כל המסלולים על המפה, ומחוון חודשים שמראה איך הארץ משתנה.</td></tr>
+    <tr><td><b>דף מסלול</b></td><td>השראה</td><td>צילום גדול, סיפור המקום, תמונת לוויין עם השבילים המסומנים, וגלריה.</td></tr>
+    <tr><td><b>אפיון</b></td><td>שכל</td><td>הניסוח מחדש, המערכת וההחלטות.</td></tr>
   </table>
   <p class="legend"><span><i class="c3"></i>בשיא העונה</span><span><i class="c2"></i>טוב</span><span><i class="c1"></i>אפשרי</span><span><i class="c0"></i>לא עכשיו</span></p>
+  <p class="small mute">צילומים וטקסט מהאנציקלופדיה: ויקיפדיה וויקישיתוף, עם שם הצלם והרישיון ליד כל צילום. מפות: Esri, ‏OpenStreetMap ו-Waymarked Trails.</p>
 </section>
 
 <section class="page" id="week">
-  <span class="vtag">גרסה א</span>
   <div class="head">
-    <div><h1 id="wkTitle"></h1><p class="mute" id="wkSub"></p></div>
+    <div><h1 id="wkTitle"></h1><p class="mute" id="wkSub" style="margin:6px 0 0"></p></div>
     <div class="ctl"><label class="small mute" for="from">יוצאים מ־</label>
       <select id="from"><option value="haifa">חיפה והצפון</option><option value="tlv" selected>תל אביב והמרכז</option><option value="jlm">ירושלים</option><option value="bs">באר שבע והדרום</option></select>
       <select id="who" aria-label="עם מי"><option value="all">כל הרכב</option><option value="family">עם ילדים</option></select></div>
   </div>
-  <p class="bet"><b>ההימור:</b> אנשים לא מחפשים מסלול, הם מחפשים <b>החלטה לשבת הזו</b>. המלצה אחת חזקה עדיפה על רשימה.</p>
+  <div class="moods" id="moods"></div>
   <div class="grid"><div id="hero"></div><div class="side" id="runners"></div></div>
 </section>
 
 <section class="page" id="map">
-  <span class="vtag">גרסה ב</span>
   <div class="mapwrap">
     <div>
       <h1 id="mapTitle"></h1>
-      <p class="bet"><b>ההימור:</b> ראייה של <b>כל הארץ לאורך השנה</b> מעוררת סקרנות שרשימה לא מעוררת: "בפברואר הדרום פורח, ביולי בורחים לגולן".</p>
+      <p class="mute" style="margin:8px 0 0">בחרו חודש וראו איך הארץ מתחלפת: בפברואר הדרום, ביולי הגולן.</p>
       <div class="slider" id="slider"></div>
       <p class="legend"><span><i class="c3"></i>בשיא</span><span><i class="c2"></i>טוב</span><span><i class="c1"></i>אפשרי</span><span><i class="c0"></i>לא עכשיו</span></p>
-      <div id="mapPick" style="margin-top:14px"></div>
+      <div class="layers" id="mLayers"><button class="on" data-ml="map">מפה</button><button data-ml="sat">לוויין</button></div>
+      <div id="mapPick" style="margin-top:10px"></div>
     </div>
-    <div class="fig" id="fig"><svg id="mapSvg" role="img" aria-label="תרשים צפון דרום של המסלולים"></svg></div>
+    <div class="lmap" id="lmap" role="region" aria-label="מפת המסלולים"></div>
   </div>
 </section>
 
-<section class="page" id="mood">
-  <span class="vtag">גרסה ג</span>
-  <div class="ask">
-    <h1>מה בא לך לראות השבת?</h1>
-    <div class="choices" id="choices"></div>
-    <p class="bet" style="text-align:start"><b>ההימור:</b> השראה מתחילה ב<b>רצון</b>, לא בפרמטרים. שאלה אחת מספיקה כדי להגיע למסלול.</p>
-    <div class="answer" id="answer"></div>
-  </div>
-</section>
+<section class="page full" id="trail"></section>
 
 <section class="page" id="spec">
-  <h1>ההמלצה: לבנות סביב "מתי", לא סביב "איפה"</h1>
+  <h1>ההחלטה: לבנות סביב "מתי", לא סביב "איפה"</h1>
   <p class="mute" style="max-width:72ch;margin:8px 0 26px">אפליקציות מסלולים קיימות עונות על "איפה יש מסלול". הפער הוא <span class="mark">התזמון</span>: מתי המסלול במיטבו, ומה בדיוק רואים בו עכשיו.</p>
   <div class="spec">
     <div>
       <section><h2>1. ניסוח מחדש</h2>
         <ol>
-          <li><b>מאגר מסלולים מדורג.</b> המשתמש: מטייל שיודע מה הוא מחפש. המסך הראשון: רשימה עם מסננים. <span class="mute">חלש: יש כבר הרבה כאלה.</span></li>
-          <li><b>החלטה לשבת הקרובה.</b> המשתמש: משפחה או זוג ביום חמישי בערב. המסך הראשון: המלצה אחת. <b>נבחר</b>, כי ההחלטה היא נקודת הכאב.</li>
-          <li><b>לוח העונות של הארץ.</b> המשתמש: מי שרוצה "לאסוף" את הארץ לאורך השנה. המסך הראשון: מפה עם מחוון חודשים. <span class="mark">הניסוח שלא היה עולה מעצמו</span>: המסלול הוא אירוע בזמן, לא נקודה במפה.</li>
-          <li><b>ספר טיולים אישי.</b> המשתמש: מי שרוצה לזכור. המסך הראשון: יומן השבתות שלי. נכנס בשלב 2.</li>
-          <li><b>הזמנה לחברים.</b> המשתמש: מי שמארגן קבוצה. המסך הראשון: כרטיס מסלול לשיתוף בוואטסאפ. נכנס בשלב 2.</li>
+          <li><b>מאגר מסלולים מדורג.</b> חלש: יש כבר הרבה כאלה.</li>
+          <li><b>החלטה לשבת הקרובה.</b> <b>נבחר</b>, כי ההחלטה ביום חמישי בערב היא נקודת הכאב.</li>
+          <li><b>לוח העונות של הארץ.</b> <span class="mark">הניסוח שלא היה עולה מעצמו</span>: המסלול הוא אירוע בזמן, לא נקודה במפה.</li>
+          <li><b>ספר טיולים אישי.</b> שלב 2.</li>
+          <li><b>הזמנה לחברים.</b> שלב 2.</li>
         </ol></section>
       <section><h2>2. המערכת ונקודת המינוף</h2>
-        <p><b>שחקנים:</b> המטייל, המשפחה, רשות הטבע והגנים (שעות, הזמנה מראש, סגירות), מזג האוויר והעונה, ושאר המטיילים (עומס בשבת).<br>
-        <b>הזרימה:</b> רצון ← חודש ומזג אוויר ← מרחק נסיעה ← יכולת ההרכב ← החלטה ← יציאה ← זיכרון ← רצון לשבת הבאה.<br>
-        <b>נקודת המינוף:</b> <span class="mark">פס העונה של 12 חודשים לכל מסלול</span>. נתון אחד קטן שמזין את ההמלצה, את המפה ואת ההשראה.</p></section>
-      <section><h2>3. שלוש גרסאות</h2>
+        <p><b>שחקנים:</b> המטייל, המשפחה, רשות הטבע והגנים, העונה ומזג האוויר, והעומס בשבת.<br>
+        <b>נקודת המינוף:</b> <span class="mark">פס העונה של 12 חודשים לכל מסלול</span>, שמזין את ההמלצה, את המפה ואת ההשראה.</p></section>
+      <section><h2>3. ההחלטה שאושרה (06.12.2026)</h2>
         <table>
-          <tr><th>גרסה</th><th>הרעיון</th><th>ההימור</th></tr>
-          <tr><td><b>א. השבת הזו</b></td><td>המלצה אחת לפי חודש ומרחק</td><td>החלטה עדיפה על בחירה</td></tr>
-          <tr><td><b>ב. מפת העונות</b></td><td>תרשים הארץ עם מחוון חודשים</td><td>סקרנות מניעה יציאה</td></tr>
-          <tr><td><b>ג. מה בא לך</b></td><td>שאלה רגשית אחת</td><td>השראה מתחילה ברצון</td></tr>
-        </table>
-        <p><b>ההמלצה:</b> א' כדף הבית, ב' כדף הגילוי, ג' כשאלת פתיחה בתוך א'.</p></section>
-      <section><h2>4. חיבור בין תחומים: לוח המועדים של המוזיאון</h2>
-        <p>מוזיאון לא מציג את כל האוסף. הוא מציג <b>תערוכה מתחלפת</b>, וזה מה שמביא מבקרים לחזור.
-        כך גם כאן: כל שבת יש "תערוכה" של 3 מסלולים בשיא, עם טקסט קיר קצר: למה דווקא עכשיו.</p></section>
+          <tr><th>רכיב</th><th>מקום</th></tr>
+          <tr><td><b>א. השבת הזו</b></td><td>דף הבית</td></tr>
+          <tr><td><b>ב. מפת העונות</b></td><td>דף הגילוי, על מפה אמיתית עם שכבת לוויין</td></tr>
+          <tr><td><b>ג. מה בא לך</b></td><td>שאלת פתיחה בראש דף הבית</td></tr>
+          <tr><td><b>דף מסלול</b></td><td>צילומים, לוויין עם שבילים מסומנים, וסיפור המקום</td></tr>
+        </table></section>
+      <section><h2>4. חיבור בין תחומים: התערוכה המתחלפת</h2>
+        <p>מוזיאון לא מציג את כל האוסף אלא תערוכה מתחלפת, וזה מה שמחזיר מבקרים. כאן כל שבת היא "תערוכה" של מסלולים בשיא, וכל מסלול מקבל טקסט קיר: סיפור קצר ולמה דווקא עכשיו.</p></section>
     </div>
     <div>
-      <section><h2>מה בכל מסלול</h2>
+      <section><h2>רמות ידע במסלול</h2>
         <table>
-          <tr><th>פרמטר</th><th>רמת ידע</th></tr>
-          <tr><td>אורך, זמן, קושי</td><td>עובדה, עם מקור</td></tr>
-          <tr><td>פס עונה (12 חודשים)</td><td>פרשנות מבוססת</td></tr>
-          <tr><td>יופי (1 עד 5)</td><td>פרשנות</td></tr>
-          <tr><td>מה רואים, למה עכשיו</td><td>עובדה ופרשנות</td></tr>
-          <tr><td>עומס צפוי בשבת</td><td>השערה</td></tr>
-          <tr><td>הייקו למסלול</td><td>יצירה</td></tr>
+          <tr><td>אורך, זמן, קושי</td><td>הערכה, לאימות</td></tr>
+          <tr><td>סיפור: שורת עובדה</td><td>עובדה, נבדקת מול הערך בוויקיפדיה</td></tr>
+          <tr><td>סיפור: שורת פרשנות</td><td>פרשנות</td></tr>
+          <tr><td>פס עונה ויופי</td><td>פרשנות</td></tr>
+          <tr><td>עומס בשבת</td><td>השערה</td></tr>
         </table></section>
-      <section><h2>ההימור</h2><p>אם הנתונים לא מדויקים, האמון נשבר בטיול הראשון. לכן כל עובדה עוברת אימות מול מקור לפני פרסום.</p></section>
-      <section><h2>המדד</h2><p>כמה שבתות ברצף משתמש סימן "יצאנו". לא כמה מסלולים יש במאגר.</p></section>
-      <section><h2>מה לא בונים</h2><ol><li>ניווט GPS בזמן אמת (יש כלים טובים לזה).</li><li>הרשמה וסיסמה.</li><li>רשת חברתית ותגובות.</li><li>מאגר של אלפי מסלולים: מתחילים ב-50 מאומתים.</li></ol></section>
-      <section><h2>שלבים</h2><ol><li>אב־טיפוס עם 3 גרסאות (כאן).</li><li>50 מסלולים מאומתים, מזג אוויר לשבת, שמירה בענן בלי כניסה.</li><li>יומן שבתות, שיתוף, ומנוע בינה לטקסט "למה עכשיו".</li></ol></section>
+      <section><h2>מקורות</h2><p class="small">צילומים ותקציר: ויקיפדיה וויקישיתוף, נטענים בדפדפן עם שם הצלם והרישיון. לוויין: Esri World Imagery. שבילים מסומנים: Waymarked Trails, מנתוני OpenStreetMap.</p></section>
+      <section><h2>המדד</h2><p>כמה שבתות ברצף משתמש סימן "יצאנו".</p></section>
+      <section><h2>השלב הבא</h2><ol><li>50 מסלולים מאומתים.</li><li>מזג אוויר לשבת ושמירה בענן בלי כניסה.</li><li>יומן שבתות ושיתוף.</li></ol></section>
     </div>
   </div>
 </section>
 </main>
 
-<div class="drawer" id="drawer" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
-
-<script>
-{
-const MN=['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
-const MFULL=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-const ICON={
- water:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
- view:'<path d="M2 20 9 8l4 6 3-4 6 10z"/>',
- bloom:'<circle cx="12" cy="10" r="2.5"/><path d="M12 4v3M12 13v8M6.5 7l2.3 1.8M17.5 7l-2.3 1.8M7 13l2-1.3M17 13l-2-1.3"/>',
- history:'<path d="M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3 9l9-5 9 5z"/>',
- desert:'<circle cx="12" cy="8" r="3.5"/><path d="M2 20c4-4 7-4 10-2s6 2 10-2"/>'
-};
-const TAGN={water:'מים',view:'נוף',bloom:'פריחה',history:'היסטוריה',desert:'מדבר'};
-const ic=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${ICON[k]}</svg>`;
-/* נתוני מדגם: הערכה ראשונית לפי ידע כללי. לאמת מול רשות הטבע והגנים ומקורות שטח לפני פרסום. */
-const T=[
-{id:'banias',n:'מפל הבניאס',r:'גולן',lat:33.25,lon:35.69,km:3,h:1.5,d:1,b:4,fam:1,tags:['water'],m:[2,2,3,3,3,3,3,3,2,2,2,2],see:'מפל עוצמתי, שביל עץ מעל המים וצל כמעט לכל האורך.',why:{w:'הזרימה חזקה אחרי הגשמים.',s:'צל ומים כשבכל מקום אחר חם.'}},
-{id:'amud',n:'נחל עמוד',r:'גליל עליון',lat:32.98,lon:35.50,km:6,h:3,d:2,b:4,fam:0,tags:['water','bloom'],m:[2,3,3,3,2,1,1,1,1,2,2,2],see:'נחל איתן בין עצי דולב, טחנות קמח עתיקות וגבים.',why:{w:'הנחל מלא והגדות ירוקות.',s:'האביב פורח לאורך הגדות.'}},
-{id:'yehudiya',n:'נחל יהודיה עליון',r:'גולן',lat:32.93,lon:35.70,km:5,h:4,d:3,b:5,fam:0,tags:['water','view'],m:[0,1,1,2,3,3,3,3,2,1,0,0],see:'בריכות שחייה בין צוקי בזלת, ירידה בסולמות וקטע בשחייה.',why:{w:'בחורף עלול להיסגר בגלל שיטפונות.',s:'רטוב, קריר ומרגש בשיא הקיץ.'}},
-{id:'meron',n:'פסגת הר מירון',r:'גליל עליון',lat:33.00,lon:35.41,km:1.5,h:1,d:1,b:3,fam:1,tags:['view'],m:[2,2,3,3,3,2,2,2,2,3,3,2],see:'יער אלונים ותצפית רחבה על הגליל.',why:{w:'אוויר צלול אחרי גשם.',s:'גבוה וקריר יחסית.'}},
-{id:'montfort',n:'נחל כזיב ומבצר מונפור',r:'גליל מערבי',lat:33.04,lon:35.23,km:6,h:3.5,d:2,b:5,fam:0,tags:['history','water'],m:[2,3,3,3,2,1,1,1,1,2,3,2],see:'מבצר צלבני על רכס מעל נחל זורם ויער סבוך.',why:{w:'הנחל זורם והיער ירוק.',s:'מוקדם בבוקר בלבד.'}},
-{id:'arbel',n:'מצוק הארבל',r:'גליל תחתון',lat:32.82,lon:35.50,km:5,h:3,d:3,b:5,fam:0,tags:['view','history'],m:[3,3,3,3,2,1,0,0,1,2,3,3],see:'ירידה ביתדות מעל הכנרת, מערות מצוק ונוף עוצר נשימה.',why:{w:'קריר ושקוף, הכנרת נראית עד הגולן.',s:'חשוף לשמש, לא בקיץ.'}},
-{id:'shofet',n:'נחל השופט',r:'רמת מנשה',lat:32.63,lon:35.10,km:3,h:1.5,d:1,b:4,fam:1,tags:['water','bloom'],m:[2,3,3,3,2,2,2,1,1,1,2,2],see:'מעיינות ונחל צלול קטן, שביל קל בין שדות.',why:{w:'שקט וירוק, מתאים לילדים.',s:'אפשרי, אבל בבוקר.'}},
-{id:'mearot',n:'נחל מערות',r:'כרמל',lat:32.67,lon:34.97,km:1.5,h:1,d:1,b:3,fam:1,tags:['history'],m:[3,3,3,3,2,1,1,1,1,2,3,3],see:'מערות של האדם הקדום, אתר מורשת עולמית.',why:{w:'הכרמל ירוק ונעים.',s:'קצר וחם, עדיף בבוקר.'}},
-{id:'gilboa',n:'דרך הנוף בגלבוע',r:'גלבוע',lat:32.48,lon:35.42,km:2,h:1,d:1,b:4,fam:1,tags:['bloom','view'],m:[1,3,3,2,1,0,0,0,0,1,1,1],see:'פריחת אירוס הגלבוע הסגול ונוף לעמק יזרעאל.',why:{w:'האירוס פורח בסוף החורף.',s:'יבש וחם, לא עכשיו.'}},
-{id:'sataf',n:'סטף',r:'הרי ירושלים',lat:31.77,lon:35.13,km:3,h:2,d:2,b:4,fam:1,tags:['water','history'],m:[2,2,3,3,2,2,1,1,1,2,2,2],see:'מעיינות, מערות מים, טרסות עתיקות וחלקות חקלאות.',why:{w:'המעיינות זורמים והטרסות ירוקות.',s:'צל במערות המים.'}},
-{id:'david',n:'נחל דוד, עין גדי',r:'ים המלח',lat:31.47,lon:35.39,km:2,h:1.5,d:1,b:5,fam:1,tags:['water','desert'],m:[3,3,3,2,1,1,0,0,1,2,3,3],see:'מפל במדבר, יעלים ושפנים, בריכות קטנות.',why:{w:'מדבר נעים וירוק מסביב למים.',s:'חם מאוד, רק עם שחר.'}},
-{id:'avdat',n:'עין עבדת',r:'נגב',lat:30.82,lon:34.77,km:2.5,h:2,d:2,b:5,fam:0,tags:['water','desert'],m:[3,3,3,2,1,0,0,0,1,2,3,3],see:'קניון לבן, גבים ירוקים ומעלה בסולמות.',why:{w:'הזמן הנכון למדבר.',s:'חם מדי.'}},
-{id:'ramon',n:'שפת מכתש רמון',r:'נגב',lat:30.61,lon:34.80,km:3,h:1.5,d:1,b:4,fam:1,tags:['desert','view'],m:[3,3,3,2,1,1,1,1,1,2,3,3],see:'קצה המכתש, צבעי סלעים ושקיעה מעל המדבר.',why:{w:'קריר ביום, שמיים שקופים.',s:'רק בשעות השקיעה.'}},
-{id:'red',n:'הקניון האדום',r:'הרי אילת',lat:29.65,lon:34.88,km:2,h:1.5,d:2,b:4,fam:1,tags:['desert'],m:[3,3,2,1,0,0,0,0,0,1,2,3],see:'קניון צר בגווני אדום וורוד, עם מאחזים קלים.',why:{w:'החורף הוא העונה של אילת.',s:'סכנת חום, לא יוצאים.'}}
-];
-const FROM={haifa:[32.80,35.00,'חיפה'],tlv:[32.08,34.78,'תל אביב'],jlm:[31.78,35.21,'ירושלים'],bs:[31.25,34.79,'באר שבע']};
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let saved=[];try{saved=JSON.parse(localStorage.getItem('shabbat-saved')||'[]')}catch(e){}
-const persist=()=>{try{localStorage.setItem('shabbat-saved',JSON.stringify(saved))}catch(e){}};
-/* השבת הקרובה לפי התאריך המקומי */
-const today=new Date();const sat=new Date(today.getFullYear(),today.getMonth(),today.getDate()+((6-today.getDay()+7)%7));
-const M=sat.getMonth();const satTxt=`${sat.getDate()}.${sat.getMonth()+1}`;
-const summer=M>=4&&M<=8;
-const drive=(t,f)=>{const [a,b]=FROM[f];const dx=(t.lon-b)*94,dy=(t.lat-a)*111;const km=Math.hypot(dx,dy)*1.3;return {km:Math.round(km/5)*5,h:Math.max(.5,Math.round(km/75*2)/2)}};
-const dn=d=>['','קל','בינוני','קשה'][d];
-const strip=(m,now=M)=>`<div class="months">${m.map((v,i)=>`<i class="c${v}${i===now?' now':''}" title="${MFULL[i]}"></i>`).join('')}</div>`;
-const labs=`<div class="mlab">${MN.map(x=>`<span>${x}</span>`).join('')}</div>`;
-const tags=t=>`<div class="tags">${t.tags.map(k=>`<span class="tag">${ic(k)}${TAGN[k]}</span>`).join('')}${t.fam?'<span class="tag">מתאים לילדים</span>':''}</div>`;
-const why=t=>summer?t.why.s:t.why.w;
-const score=(t,f)=>t.m[M]*3+t.b-drive(t,f).h*1.2;
-
-function week(){
- const f=$('#from').value,fam=$('#who').value==='family';
- const list=T.filter(t=>!fam||t.fam).filter(t=>t.m[M]>0).sort((a,b)=>score(b,f)-score(a,f));
- const peak=T.filter(t=>t.m[M]===3).length;
- $('#wkTitle').textContent=`שבת ${satTxt}: ${peak} מסלולים בשיא העונה`;
- $('#wkSub').textContent=`חודש ${MFULL[M]}. ההמלצה מחושבת לפי העונה, היופי וזמן הנסיעה מ${FROM[f][2]} (הערכה).`;
- const t=list[0];if(!t){$('#hero').innerHTML='<p>אין מסלול מתאים בסינון הזה.</p>';$('#runners').innerHTML='';return}
- const dr=drive(t,f);
- $('#hero').innerHTML=`<div class="hero"><p class="mute small">ההמלצה לשבת הזו · ${esc(t.r)}</p><h2>${esc(t.n)}</h2>
- <p><span class="mark"><b>למה עכשיו:</b> ${esc(why(t))}</span></p><p>${esc(t.see)}</p>
- <div class="stats"><div><span class="num">${t.km}</span><span>ק"מ</span></div><div><span class="num">${t.h}</span><span>שעות הליכה</span></div><div><span class="num">${dn(t.d)}</span><span>קושי</span></div><div><span class="num">${dr.h}</span><span>שעות נסיעה</span></div></div>
- <p class="small mute">מתי נכון לטייל</p>${strip(t.m)}${labs}${tags(t)}
- <div class="cta" style="margin-top:12px"><button class="on" data-open="${t.id}">כל הפרטים</button><button class="save${saved.includes(t.id)?' on':''}" data-save="${t.id}">${saved.includes(t.id)?'שמור לשבת':'שמירה לשבת'}</button></div></div>`;
- $('#runners').innerHTML='<h3>עוד שתי אפשרויות</h3>'+list.slice(1,3).map(c=>`<button class="card" data-open="${c.id}"><h3>${esc(c.n)}</h3><span class="small mute">${esc(c.r)} · <span class="num">${c.km}</span> ק"מ · ${dn(c.d)} · <span class="num">${drive(c,f).h}</span> ש' נסיעה</span><p class="small" style="margin:6px 0">${esc(why(c))}</p>${strip(c.m)}</button>`).join('')+
- `<p class="small mute">${saved.length?'שמרת: '+saved.map(id=>esc(T.find(x=>x.id===id).n)).join(', '):'עוד לא שמרת מסלול לשבת.'}</p>
- <p class="small mute">נתוני מדגם: הערכה ראשונית. לפני יציאה בודקים שעות פתיחה, הזמנה מראש ומזג אוויר.</p>`;
-}
-
-let mm=M,pick=null;
-function map(){
- $('#mapTitle').textContent=`ב${MFULL[mm]}: ${T.filter(t=>t.m[mm]===3).length} מסלולים בשיא`;
- $('#slider').innerHTML=MN.map((x,i)=>`<button class="${i===mm?'on':''}" data-m="${i}">${x}</button>`).join('');
- const s=$('#mapSvg'),W=s.clientWidth||400,H=s.clientHeight||600;
- const la0=29.4,la1=33.4,lo0=34.2,lo1=35.95,pad=24;
- const sc=Math.min((H-pad*2)/(la1-la0),(W-pad*2)/((lo1-lo0)*0.85));
- const ox=Math.max(150,(W-(lo1-lo0)*0.85*sc)/2+70);
- const P=(la,lo)=>[ox+(lo-lo0)*0.85*sc,pad+(la1-la)*sc];
- /* קו מתאר סכמטי מאוד: לא מפה מדויקת */
- const out=[[33.09,35.10],[32.83,34.96],[32.08,34.76],[31.67,34.55],[31.30,34.27],[29.50,34.90],[30.30,35.12],[31.10,35.40],[31.75,35.55],[32.60,35.57],[32.70,35.80],[33.30,35.82],[33.28,35.60],[33.10,35.55],[33.09,35.10]].map(p=>P(...p).join(',')).join(' ');
- const cols=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'];
- s.innerHTML=`<polygon points="${out}" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`+
- (()=>{const pts=T.map(t=>{const [x,y]=P(t.lat,t.lon);return {t,x,y,ly:y}}).sort((a,b)=>a.y-b.y);
-  let last=-99;pts.forEach(p=>{p.ly=Math.max(p.y,last+15);last=p.ly});
-  const lx=Math.min(...pts.map(p=>p.x))-30;
-  return pts.map(({t,x,y,ly})=>{const v=t.m[mm];const r=v===3?10:v===2?8:6;
-  return `<g><line x1="${x-r}" y1="${y}" x2="${lx+4}" y2="${ly}" stroke="var(--line)"/><circle class="dot" data-pick="${t.id}" cx="${x}" cy="${y}" r="${r}" fill="${cols[v]}" stroke="var(--ink)" stroke-width="${t.id===pick?3:1}"/><text x="${lx}" y="${ly+4}" font-size="12" font-weight="${t.id===pick?600:400}" fill="var(--ink)" text-anchor="end" data-pick="${t.id}" style="cursor:pointer">${esc(t.n)}</text></g>`}).join('')})()+
- `<text x="${W-10}" y="${H-10}" font-size="11" fill="var(--mute)" text-anchor="end">תרשים סכמטי, לא מפה מדויקת</text>`;
- const t=T.find(x=>x.id===pick);
- $('#mapPick').innerHTML=t?`<div class="card"><h3>${esc(t.n)}</h3><span class="small mute">${esc(t.r)} · <span class="num">${t.km}</span> ק"מ · ${dn(t.d)}</span><p class="small">${esc(t.see)}</p>${strip(t.m,mm)}${labs}<div class="cta" style="margin-top:10px"><button data-open="${t.id}">כל הפרטים</button></div></div>`:'<p class="mute small">לחיצה על נקודה פותחת את המסלול. המחוון מעל מראה איך הארץ משתנה לאורך השנה.</p>';
-}
-const ro=new ResizeObserver(()=>{if($('#map').classList.contains('show'))map()});ro.observe($('#fig'));
-
-let mood=null;
-function moodView(){
- $('#choices').innerHTML=Object.keys(TAGN).map(k=>`<button class="${mood===k?'on':''}" data-mood="${k}">${ic(k,28)}${TAGN[k]}</button>`).join('');
- if(!mood){$('#answer').innerHTML='';return}
- const l=T.filter(t=>t.tags.includes(mood)).sort((a,b)=>(b.m[M]*3+b.b)-(a.m[M]*3+a.b));const t=l[0];
- $('#answer').innerHTML=`<div class="hero"><p class="mute small">ל${TAGN[mood]} בשבת ${satTxt}</p><h2>${esc(t.n)}</h2><p><span class="mark">${esc(why(t))}</span> ${esc(t.see)}</p>${strip(t.m)}${labs}
- <div class="cta" style="margin-top:12px"><button class="on" data-open="${t.id}">כל הפרטים</button>${l[1]?`<button data-open="${l[1].id}">או: ${esc(l[1].n)}</button>`:''}</div></div>`;
-}
-
-function openT(id){
- const t=T.find(x=>x.id===id),f=$('#from').value,dr=drive(t,f);
- $('#sheet').innerHTML=`<button class="x" data-close aria-label="סגירה">סגירה</button><p class="mute small">${esc(t.r)}</p><h2>${esc(t.n)}</h2>
- <p>${esc(t.see)}</p><p><span class="mark"><b>למה עכשיו:</b> ${esc(why(t))}</span></p>
- <table><tr><th>פרמטר</th><th>ערך</th><th>רמת ידע</th></tr>
- <tr><td>אורך</td><td><span class="num">${t.km}</span> ק"מ</td><td><span class="lv">הערכה, לאימות</span></td></tr>
- <tr><td>זמן הליכה</td><td><span class="num">${t.h}</span> שעות</td><td><span class="lv">הערכה, לאימות</span></td></tr>
- <tr><td>קושי</td><td>${dn(t.d)}</td><td><span class="lv">הערכה, לאימות</span></td></tr>
- <tr><td>יופי</td><td><span class="num">${t.b}</span> מתוך 5</td><td><span class="lv">פרשנות</span></td></tr>
- <tr><td>נסיעה מ${FROM[f][2]}</td><td><span class="num">${dr.km}</span> ק"מ, כ-<span class="num">${dr.h}</span> שעות</td><td><span class="lv">חישוב גס</span></td></tr>
- <tr><td>עומס בשבת</td><td>${t.fam&&t.d===1?'צפוי עומס, להגיע מוקדם':'עומס בינוני'}</td><td><span class="lv">השערה</span></td></tr></table>
- <p class="small mute" style="margin-top:14px">מתי נכון לטייל</p>${strip(t.m)}${labs}${tags(t)}
- <p class="small mute">לפני יציאה: שעות פתיחה, הזמנה מראש בסופי שבוע, אזהרות שיטפון וחום. מים: לפחות 3 ליטר לאדם במדבר.</p>`;
- $('#drawer').classList.add('show');$('#sheet .x').focus();
-}
-const close=()=>$('#drawer').classList.remove('show');
-
-const PAGES=['cover','open','week','map','mood','spec'];
-function go(p){if(!PAGES.includes(p))p='cover';
- document.querySelectorAll('.page').forEach(e=>e.classList.toggle('show',e.id===p));
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
- if(p==='week')week();if(p==='map')requestAnimationFrame(map);if(p==='mood')moodView();
- if(location.hash.slice(1)!==p)history.replaceState(null,'','#'+p);window.scrollTo(0,0);}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-save],[data-m],[data-pick],[data-mood],[data-close]');
- if(!el){if(e.target.id==='drawer')close();return}
- const d=el.dataset;
- if(d.go)go(d.go);else if(d.open)openT(d.open);else if('close' in d)close();
- else if(d.save){saved=saved.includes(d.save)?saved.filter(x=>x!==d.save):[...saved,d.save];persist();week()}
- else if(d.m){mm=+d.m;map()}else if(d.pick){pick=d.pick;map()}else if(d.mood){mood=d.mood;moodView()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close();
- if($('#map').classList.contains('show')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){mm=(mm+(e.key==='ArrowLeft'?1:11))%12;map()}});
-$('#from').addEventListener('change',week);$('#who').addEventListener('change',week);
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-go(location.hash.slice(1)||'cover');
-}
-</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
