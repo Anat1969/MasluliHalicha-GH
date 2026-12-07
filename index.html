@@ -7,7 +7,7 @@
 <meta name="description" content="מסלולי הליכה בישראל לפי הרגע הנכון שלהם: מתי יפה, כמה קשה, מה רואים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Chivo:wght@400;700&family=Frank+Ruhl+Libre:wght@300;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 /* VOICE: חם ושקט, כמו מדריך שטח טוב: מזמין, לא מתלהב.
    IDEA: לוח העונות של השביל. כל מסלול נושא פס של 12 חודשים, והחודש של השבת הקרובה מודגש.
@@ -76,11 +76,30 @@ nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}nav button{font
 .card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;width:100%;text-align:start;background:var(--soft);padding:10px;min-height:0}
 .card .photo{aspect-ratio:1}.card h3{margin-bottom:2px}.card .months i{height:8px}
 /* מפה */
-.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.618fr);gap:28px;align-items:start}
-.lmap{height:min(76vh,740px);background:var(--soft);direction:ltr}
+.mapwrap{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:24px;align-items:start}
+#map.page{max-width:none}
+.lmap{height:max(520px,calc(100vh - 120px))}
 .slider{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:10px 0}.slider button{padding:0 4px;font-size:14px}
-.layers{display:flex;gap:4px;margin:8px 0}
-.leaflet-container{font-family:Assistant,sans-serif}.gray{filter:grayscale(1) brightness(1.04) contrast(.92)}
+/* מפה: סרגל כפתורים אחיד. מרובעים, בלי מסגרת, הצורה נקראת מהרקע ומהצל */
+.mbox{position:relative;direction:ltr;background:var(--soft);overflow:hidden}.mcanvas{position:absolute;inset:0}
+.mctl{position:absolute;top:12px;right:12px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mg{display:flex;flex-direction:column;align-items:stretch;gap:1px;box-shadow:0 1px 4px #0003;width:max-content}
+.mg.pad{display:grid;grid-template-columns:repeat(3,44px);gap:1px;box-shadow:none}
+.mg.pad button{box-shadow:0 1px 3px #0002}.mg.pad span{display:block}
+.mctl button,.mbase button{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#fffffff2;color:#141614;border-radius:2px;box-shadow:none}
+.mctl button:hover,.mbase button:hover{background:#e9ece6}.mctl button:active{transform:translateY(1px)}
+.mctl button.txt{width:auto;min-width:44px;font:600 13px Assistant,sans-serif;padding:0 8px;direction:rtl}
+.mctl button.on,.mbase button.on{background:#141614;color:#fff}
+.mctl .cmp svg{transition:transform .2s}.mg:not(.pad) button{width:auto;min-width:44px}
+.mbase{position:absolute;top:12px;left:12px;z-index:2;display:flex;gap:1px;box-shadow:0 1px 4px #0003;direction:rtl}
+.mbase button{width:auto;padding:0 14px;font:400 15px Assistant,sans-serif}
+.mfull{position:fixed!important;inset:0!important;z-index:3000;height:auto!important;width:auto!important}
+body.noscroll{overflow:hidden}
+.maplibregl-ctrl-attrib{font-family:Assistant,sans-serif;direction:rtl}
+.maplibregl-popup-content{font:600 14px Assistant,sans-serif;padding:6px 10px;border-radius:2px}
+.tband{margin:10px 0 34px}.tbhead{padding-bottom:12px!important}.tbhead p{margin:4px 0 0;max-width:80ch}
+.tmapbox{height:min(78vh,820px);min-height:460px}
+@media(max-width:600px){.mctl{top:8px;right:8px;gap:6px}.mg.pad{grid-template-columns:repeat(3,40px)}.mctl button{width:40px;height:40px;min-height:40px}.mctl button.txt{width:auto}.tmapbox{height:72vh}.lmap{height:72vh}}
 /* דף מסלול */
 .thero{height:min(64vh,600px);display:flex;align-items:flex-end;color:#fff}
 .thero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000c 0%,#0004 45%,#0000 70%)}
@@ -95,7 +114,6 @@ nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}nav button{font
 .story p:first-of-type::first-letter{font:500 3.1em/0.9 "Frank Ruhl Libre",serif;float:right;margin:6px 0 0 10px}
 blockquote{margin:22px 0;padding:14px 18px;background:var(--soft);font-size:16px}
 blockquote footer{font-size:13px;color:var(--mute);margin-top:8px}
-.tmap{height:380px;direction:ltr;background:var(--soft)}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .gal figure{flex:0 0 min(80%,540px);margin:0;scroll-snap-align:start}
 .gal img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft)}
@@ -106,7 +124,7 @@ blockquote footer{font-size:13px;color:var(--mute);margin-top:8px}
 .spec section{margin-bottom:26px}.spec h2{margin-bottom:10px}
 ol{padding-inline-start:22px;margin:6px 0}li{margin-bottom:6px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{font-weight:600}
-@media(max-width:900px){.grid,.mapwrap,.spec,.cover,.tgrid{grid-template-columns:minmax(0,1fr)}.cover{min-height:0}.lmap{height:60vh}}
+@media(max-width:900px){.grid,.mapwrap,.spec,.cover,.tgrid{grid-template-columns:minmax(0,1fr)}.cover{min-height:0}.lmap{height:70vh}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-inline-start:0;width:100%}nav button{flex:1 1 auto;font-size:14px;padding:0 8px}
  .moods button{min-width:0;flex:1 1 30%}.moods .q{width:100%}.moods .sep{display:none}.thero{height:56vh}.story p{font-size:18px}}
 </style>
@@ -179,10 +197,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
       <p class="mute" style="margin:8px 0 0">בחרו חודש וראו איך הארץ מתחלפת: בפברואר הדרום, ביולי הגולן.</p>
       <div class="slider" id="slider"></div>
       <p class="legend"><span><i class="c3"></i>בשיא</span><span><i class="c2"></i>טוב</span><span><i class="c1"></i>אפשרי</span><span><i class="c0"></i>לא עכשיו</span></p>
-      <div class="layers" id="mLayers"><button class="on" data-ml="map">מפה</button><button data-ml="sat">לוויין</button></div>
       <div id="mapPick" style="margin-top:10px"></div>
     </div>
-    <div class="lmap" id="lmap" role="region" aria-label="מפת המסלולים"></div>
+    <div class="mbox lmap" id="lmap" role="region" aria-label="מפת המסלולים"></div>
   </div>
 </section>
 
@@ -232,7 +249,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 6px;b
 </section>
 </main>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
